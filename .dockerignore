@@ -1,0 +1,12 @@
+target/
+!**/target/*.jar
+.git/
+.gitignore
+.idea/
+*.iml
+.vscode/
+.mvn/wrapper/maven-wrapper.jar
+HELP.md
+perf/report/
+perf/resultados.jtl
+*.md
