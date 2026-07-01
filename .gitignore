@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### JMeter (resultados generados) ###
+perf/resultados.jtl
+perf/report/
