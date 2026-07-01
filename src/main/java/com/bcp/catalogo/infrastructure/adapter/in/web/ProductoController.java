@@ -1,0 +1,73 @@
+package com.bcp.catalogo.infrastructure.adapter.in.web;
+
+import com.bcp.catalogo.application.port.in.CambiarEstadoProductoUseCase;
+import com.bcp.catalogo.application.port.in.ConsultarCatalogoUseCase;
+import com.bcp.catalogo.application.port.in.CrearProductoCommand;
+import com.bcp.catalogo.application.port.in.CrearProductoUseCase;
+import com.bcp.catalogo.domain.model.Producto;
+import com.bcp.catalogo.infrastructure.adapter.in.web.dto.CrearProductoRequest;
+import com.bcp.catalogo.infrastructure.adapter.in.web.dto.ProductoResponse;
+import jakarta.validation.Valid;
+import java.net.URI;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * Adaptador de entrada REST del catálogo. Traduce HTTP↔casos de uso: recibe DTOs,
+ * los convierte en comandos, invoca los puertos de entrada y devuelve DTOs. No
+ * contiene lógica de negocio ni conoce la persistencia.
+ */
+@RestController
+@RequestMapping("/api/v1/productos")
+public class ProductoController {
+
+    private final CrearProductoUseCase crearProducto;
+    private final ConsultarCatalogoUseCase consultarCatalogo;
+    private final CambiarEstadoProductoUseCase cambiarEstado;
+
+    public ProductoController(CrearProductoUseCase crearProducto,
+                              ConsultarCatalogoUseCase consultarCatalogo,
+                              CambiarEstadoProductoUseCase cambiarEstado) {
+        this.crearProducto = crearProducto;
+        this.consultarCatalogo = consultarCatalogo;
+        this.cambiarEstado = cambiarEstado;
+    }
+
+    @PostMapping
+    public ResponseEntity<ProductoResponse> crear(@Valid @RequestBody CrearProductoRequest request) {
+        Producto creado = crearProducto.crear(
+                new CrearProductoCommand(request.nombre(), request.tipo(), request.tasaInteres()));
+        URI ubicacion = URI.create("/api/v1/productos/" + creado.getId());
+        return ResponseEntity.created(ubicacion).body(ProductoResponse.desde(creado));
+    }
+
+    @GetMapping
+    public List<ProductoResponse> listar() {
+        return consultarCatalogo.listar().stream()
+                .map(ProductoResponse::desde)
+                .toList();
+    }
+
+    @GetMapping("/{id}")
+    public ProductoResponse buscarPorId(@PathVariable UUID id) {
+        return ProductoResponse.desde(consultarCatalogo.buscarPorId(id));
+    }
+
+    @PatchMapping("/{id}/activar")
+    public ProductoResponse activar(@PathVariable UUID id) {
+        return ProductoResponse.desde(cambiarEstado.activar(id));
+    }
+
+    @PatchMapping("/{id}/desactivar")
+    public ProductoResponse desactivar(@PathVariable UUID id) {
+        return ProductoResponse.desde(cambiarEstado.desactivar(id));
+    }
+}
