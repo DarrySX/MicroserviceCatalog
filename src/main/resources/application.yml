@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: catalogo
+
+  # 12-Factor: toda la configuracion se externaliza por variables de entorno,
+  # con valores por defecto pensados para el entorno local (docker-compose, FASE 11).
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/catalogo}
+    username: ${SPRING_DATASOURCE_USERNAME:catalogo}
+    password: ${SPRING_DATASOURCE_PASSWORD:catalogo}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # El esquema lo gobierna Flyway (FASE 3), no Hibernate. 'validate' asegura
+      # que las entidades JPA cuadren con las migraciones versionadas.
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${SPRING_KAFKA_CONSUMER_GROUP_ID:catalogo-service}
+      auto-offset-reset: earliest
+
+server:
+  port: ${SERVER_PORT:8080}
+
+# Observabilidad (FASE 10): exponer health, info y metrics por Actuator.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    com.bcp.catalogo: INFO
