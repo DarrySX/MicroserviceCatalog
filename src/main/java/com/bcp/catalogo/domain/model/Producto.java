@@ -15,7 +15,7 @@ import java.util.UUID;
  * <p>Su identidad es el {@code id}: dos productos son iguales si comparten id,
  * independientemente de sus demás atributos.</p>
  */
-public class Producto {
+public final class Producto {
 
     private static final int NOMBRE_LONGITUD_MAXIMA = 100;
 

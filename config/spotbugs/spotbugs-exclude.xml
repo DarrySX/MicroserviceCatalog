@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Filtro de exclusiones de SpotBugs para descartar falsos positivos propios del
+  estilo de este proyecto (Spring, records, JPA).
+-->
+<FindBugsFilter>
+    <!-- Los records/DTO exponen valores inmutables (UUID, BigDecimal, enums, String);
+         EI_EXPOSE_REP no aplica realmente aquí. -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+</FindBugsFilter>
