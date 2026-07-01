@@ -29,9 +29,51 @@ spring:
     consumer:
       group-id: ${SPRING_KAFKA_CONSUMER_GROUP_ID:catalogo-service}
       auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # ErrorHandlingDeserializer envuelve al JsonDeserializer: un JSON corrupto no
+      # tumba al consumidor, va directo a la DLQ.
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.trusted.packages: "com.bcp.catalogo.*"
+        spring.json.value.default.type: com.bcp.catalogo.infrastructure.adapter.in.messaging.dto.ProductoExternoMensaje
+        # Las fuentes externas no envían headers de tipo de Spring: usamos el tipo por defecto.
+        spring.json.use.type.headers: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
 
 server:
   port: ${SERVER_PORT:8080}
+
+# Servicio externo de tasas de referencia (protegido con Circuit Breaker).
+servicio:
+  tasas:
+    base-url: ${SERVICIO_TASAS_URL:http://localhost:8081}
+
+# Resiliencia (FASE 6). El aspecto de Circuit Breaker envuelve al de Retry (orden
+# mayor = más externo): se reintenta y, solo al agotarse, el circuito registra el fallo.
+resilience4j:
+  circuitbreaker:
+    circuit-breaker-aspect-order: 2
+    instances:
+      servicioTasas:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50            # % de fallos que abre el circuito
+        wait-duration-in-open-state: 10s      # tiempo abierto antes de tantear (half-open)
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        register-health-indicator: true       # estado del circuito visible en /actuator/health
+  retry:
+    retry-aspect-order: 1
+    instances:
+      servicioTasas:
+        max-attempts: 3
+        wait-duration: 200ms
+        retry-exceptions:
+          - org.springframework.web.client.RestClientException
 
 # Observabilidad (FASE 10): exponer health, info y metrics por Actuator.
 management:
@@ -42,6 +84,9 @@ management:
   endpoint:
     health:
       show-details: when-authorized
+  health:
+    circuitbreakers:
+      enabled: true
 
 logging:
   level:
