@@ -5,6 +5,7 @@ import com.bcp.catalogo.application.port.in.IngestarProductoUseCase;
 import com.bcp.catalogo.infrastructure.adapter.in.messaging.dto.ProductoExternoMensaje;
 import com.bcp.catalogo.infrastructure.adapter.in.messaging.normalizacion.NormalizadorProductoResolver;
 import com.bcp.catalogo.infrastructure.adapter.in.messaging.normalizacion.ProductoNormalizado;
+import com.bcp.catalogo.infrastructure.observability.CatalogoMetrics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -27,11 +28,14 @@ public class ProductoKafkaListener {
 
     private final NormalizadorProductoResolver resolver;
     private final IngestarProductoUseCase ingestarProducto;
+    private final CatalogoMetrics metrics;
 
     public ProductoKafkaListener(NormalizadorProductoResolver resolver,
-                                 IngestarProductoUseCase ingestarProducto) {
+                                 IngestarProductoUseCase ingestarProducto,
+                                 CatalogoMetrics metrics) {
         this.resolver = resolver;
         this.ingestarProducto = ingestarProducto;
+        this.metrics = metrics;
     }
 
     @KafkaListener(topics = KafkaTopics.PRODUCTOS_ENTRADA, groupId = "${spring.kafka.consumer.group-id}")
@@ -45,7 +49,10 @@ public class ProductoKafkaListener {
                 normalizado.tasaInteres());
 
         ingestarProducto.ingestar(comando).ifPresentOrElse(
-                producto -> log.info("Producto ingestado desde {}: {}", mensaje.fuente(), producto.getId()),
+                producto -> {
+                    metrics.productoCreado("kafka", producto.getTipo());
+                    log.info("Producto ingestado desde {}: {}", mensaje.fuente(), producto.getId());
+                },
                 () -> log.info("Evento duplicado ignorado: {}", comando.claveIdempotencia()));
     }
 

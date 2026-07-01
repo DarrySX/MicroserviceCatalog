@@ -1,0 +1,19 @@
+# Perfil de producción: overrides sobre application.yml.
+# Se activa con SPRING_PROFILES_ACTIVE=prod.
+
+# Logs estructurados en JSON (Elastic Common Schema) a stdout (12-Factor): los
+# recoge el colector y llegan a Kibana con traceId/spanId para tracing distribuido.
+logging:
+  structured:
+    format:
+      console: ecs
+
+management:
+  tracing:
+    sampling:
+      # En producción no se traza el 100% del tráfico (costo/volumen); se muestrea.
+      probability: ${TRACING_SAMPLING_PROBABILITY:0.1}
+  endpoint:
+    health:
+      # No exponer detalles de health sin autorización en producción.
+      show-details: when-authorized

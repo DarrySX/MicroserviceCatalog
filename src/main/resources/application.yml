@@ -81,7 +81,7 @@ resilience4j:
         retry-exceptions:
           - org.springframework.web.client.RestClientException
 
-# Observabilidad (FASE 10): exponer health, info y metrics por Actuator.
+# Observabilidad (FASE 10): Actuator + tracing distribuido.
 management:
   endpoints:
     web:
@@ -90,9 +90,22 @@ management:
   endpoint:
     health:
       show-details: when-authorized
+      probes:
+        enabled: true          # liveness/readiness para Kubernetes
   health:
     circuitbreakers:
       enabled: true
+  info:
+    env:
+      enabled: true
+  tracing:
+    sampling:
+      probability: 1.0         # dev: trazamos todo. En prod se reduce (ver perfil prod).
+
+info:
+  app:
+    name: ${spring.application.name}
+    descripcion: Microservicio de catalogo de productos financieros
 
 logging:
   level:

@@ -15,6 +15,7 @@ import com.bcp.catalogo.domain.model.Producto;
 import com.bcp.catalogo.domain.model.TasaInteres;
 import com.bcp.catalogo.domain.model.TipoProducto;
 import com.bcp.catalogo.infrastructure.config.security.SecurityConfig;
+import com.bcp.catalogo.infrastructure.observability.CatalogoMetrics;
 import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -51,6 +52,9 @@ class ProductoControllerSecurityTest {
 
     @MockitoBean
     private CambiarEstadoProductoUseCase cambiarEstado;
+
+    @MockitoBean
+    private CatalogoMetrics metrics;
 
     @Test
     @DisplayName("POST sin token devuelve 401")

@@ -18,6 +18,7 @@ import com.bcp.catalogo.domain.model.EstadoProducto;
 import com.bcp.catalogo.domain.model.Producto;
 import com.bcp.catalogo.domain.model.TasaInteres;
 import com.bcp.catalogo.domain.model.TipoProducto;
+import com.bcp.catalogo.infrastructure.observability.CatalogoMetrics;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -46,6 +47,9 @@ class ProductoControllerTest {
 
     @MockitoBean
     private CambiarEstadoProductoUseCase cambiarEstado;
+
+    @MockitoBean
+    private CatalogoMetrics metrics;
 
     private static Producto productoConId(UUID id, EstadoProducto estado) {
         return Producto.reconstituir(id, "Cuenta Sueldo", TipoProducto.CUENTA,

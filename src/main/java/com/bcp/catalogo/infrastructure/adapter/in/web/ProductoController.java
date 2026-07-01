@@ -7,6 +7,7 @@ import com.bcp.catalogo.application.port.in.CrearProductoUseCase;
 import com.bcp.catalogo.domain.model.Producto;
 import com.bcp.catalogo.infrastructure.adapter.in.web.dto.CrearProductoRequest;
 import com.bcp.catalogo.infrastructure.adapter.in.web.dto.ProductoResponse;
+import com.bcp.catalogo.infrastructure.observability.CatalogoMetrics;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -33,13 +34,16 @@ public class ProductoController {
     private final CrearProductoUseCase crearProducto;
     private final ConsultarCatalogoUseCase consultarCatalogo;
     private final CambiarEstadoProductoUseCase cambiarEstado;
+    private final CatalogoMetrics metrics;
 
     public ProductoController(CrearProductoUseCase crearProducto,
                               ConsultarCatalogoUseCase consultarCatalogo,
-                              CambiarEstadoProductoUseCase cambiarEstado) {
+                              CambiarEstadoProductoUseCase cambiarEstado,
+                              CatalogoMetrics metrics) {
         this.crearProducto = crearProducto;
         this.consultarCatalogo = consultarCatalogo;
         this.cambiarEstado = cambiarEstado;
+        this.metrics = metrics;
     }
 
     @PostMapping
@@ -47,6 +51,7 @@ public class ProductoController {
     public ResponseEntity<ProductoResponse> crear(@Valid @RequestBody CrearProductoRequest request) {
         Producto creado = crearProducto.crear(
                 new CrearProductoCommand(request.nombre(), request.tipo(), request.tasaInteres()));
+        metrics.productoCreado("rest", creado.getTipo());
         URI ubicacion = URI.create("/api/v1/productos/" + creado.getId());
         return ResponseEntity.created(ubicacion).body(ProductoResponse.desde(creado));
     }
