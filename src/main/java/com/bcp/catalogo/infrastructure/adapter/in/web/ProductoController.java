@@ -8,6 +8,8 @@ import com.bcp.catalogo.domain.model.Producto;
 import com.bcp.catalogo.infrastructure.adapter.in.web.dto.CrearProductoRequest;
 import com.bcp.catalogo.infrastructure.adapter.in.web.dto.ProductoResponse;
 import com.bcp.catalogo.infrastructure.observability.CatalogoMetrics;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -29,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/productos")
+@Tag(name = "Productos", description = "Alta, consulta y activación/desactivación de productos del catálogo")
 public class ProductoController {
 
     private final CrearProductoUseCase crearProducto;
@@ -48,6 +51,7 @@ public class ProductoController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Crear un producto", description = "Da de alta un producto. Requiere rol ADMIN.")
     public ResponseEntity<ProductoResponse> crear(@Valid @RequestBody CrearProductoRequest request) {
         Producto creado = crearProducto.crear(
                 new CrearProductoCommand(request.nombre(), request.tipo(), request.tasaInteres()));
@@ -57,6 +61,7 @@ public class ProductoController {
     }
 
     @GetMapping
+    @Operation(summary = "Listar productos", description = "Devuelve todos los productos del catálogo.")
     public List<ProductoResponse> listar() {
         return consultarCatalogo.listar().stream()
                 .map(ProductoResponse::desde)
@@ -64,18 +69,21 @@ public class ProductoController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Consultar producto por id")
     public ProductoResponse buscarPorId(@PathVariable UUID id) {
         return ProductoResponse.desde(consultarCatalogo.buscarPorId(id));
     }
 
     @PatchMapping("/{id}/activar")
     @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Activar un producto", description = "Requiere rol ADMIN.")
     public ProductoResponse activar(@PathVariable UUID id) {
         return ProductoResponse.desde(cambiarEstado.activar(id));
     }
 
     @PatchMapping("/{id}/desactivar")
     @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Desactivar un producto", description = "Requiere rol ADMIN.")
     public ProductoResponse desactivar(@PathVariable UUID id) {
         return ProductoResponse.desde(cambiarEstado.desactivar(id));
     }

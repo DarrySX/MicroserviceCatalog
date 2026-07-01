@@ -40,6 +40,15 @@ class ObservabilidadIT {
     }
 
     @Test
+    @DisplayName("la documentación OpenAPI es accesible sin token")
+    void openApiAccesible() {
+        ResponseEntity<String> respuesta = restTemplate.getForEntity("/v3/api-docs", String.class);
+
+        assertThat(respuesta.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(respuesta.getBody()).contains("Catálogo de Productos Financieros");
+    }
+
+    @Test
     @DisplayName("el tracer genera un traceId para correlacionar la petición")
     void tracerGeneraTraceId() {
         Span span = tracer.nextSpan().start();
