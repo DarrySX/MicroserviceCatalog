@@ -12,6 +12,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,6 +43,7 @@ public class ProductoController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProductoResponse> crear(@Valid @RequestBody CrearProductoRequest request) {
         Producto creado = crearProducto.crear(
                 new CrearProductoCommand(request.nombre(), request.tipo(), request.tasaInteres()));
@@ -62,11 +64,13 @@ public class ProductoController {
     }
 
     @PatchMapping("/{id}/activar")
+    @PreAuthorize("hasRole('ADMIN')")
     public ProductoResponse activar(@PathVariable UUID id) {
         return ProductoResponse.desde(cambiarEstado.activar(id));
     }
 
     @PatchMapping("/{id}/desactivar")
+    @PreAuthorize("hasRole('ADMIN')")
     public ProductoResponse desactivar(@PathVariable UUID id) {
         return ProductoResponse.desde(cambiarEstado.desactivar(id));
     }

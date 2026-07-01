@@ -8,6 +8,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -51,6 +52,17 @@ public class GlobalExceptionHandler {
                                                               HttpServletRequest request) {
         return construir(HttpStatus.BAD_REQUEST,
                 "El cuerpo de la solicitud es inválido o está mal formado", request);
+    }
+
+    /**
+     * La denegación por {@code @PreAuthorize} ocurre dentro del dispatcher; se traduce
+     * aquí a 403 para no dejarla caer en el manejador genérico (que devolvería 500) y
+     * mantener el formato de error consistente.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> manejarAccesoDenegado(AccessDeniedException ex,
+                                                              HttpServletRequest request) {
+        return construir(HttpStatus.FORBIDDEN, "Acceso denegado: rol insuficiente", request);
     }
 
     @ExceptionHandler(Exception.class)
